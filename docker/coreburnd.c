@@ -48,6 +48,7 @@ static const char *DEBUG_BUILD_TAG = "DBG_BUILD=HLC{XXXXXXXXXX}";
 
 static char CTF_SECRET[256];
 static char BOX_ID[128] = "coreburn-legendary-tcachepoison";
+static char FLAG_PREFIX[16] = "HLC";
 
 static void hlc_flag(int n, char *out, size_t outsz) {
     unsigned char *digest;
@@ -59,7 +60,7 @@ static void hlc_flag(int n, char *out, size_t outsz) {
     char hex[65];
     for (unsigned int i = 0; i < len; i++) sprintf(hex + i * 2, "%02x", digest[i]);
     hex[len * 2] = '\0';
-    snprintf(out, outsz, "HLC{%.10s}", hex);
+    snprintf(out, outsz, "%s{%.10s}", FLAG_PREFIX, hex);
 }
 
 static void send_line(int fd, const char *s) { write(fd, s, strlen(s)); }
@@ -235,6 +236,8 @@ int main(void) {
     const char *secret = getenv("CTF_SECRET");
     if (!secret) { fprintf(stderr, "CTF_SECRET must be set\n"); return 1; }
     snprintf(CTF_SECRET, sizeof(CTF_SECRET), "%s", secret);
+    const char *prefix = getenv("FLAG_PREFIX");
+    if (prefix) snprintf(FLAG_PREFIX, sizeof(FLAG_PREFIX), "%s", prefix);
     fprintf(stderr, "build tag: %s\n", DEBUG_BUILD_TAG);
 
     signal(SIGCHLD, SIG_IGN);
